@@ -119,13 +119,13 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 // ---- البيانات ----
 async function load(){
  const {data,error}=await sb.from('tickets').select('*').order('t_report',{ascending:false}).limit(3000);
- if(error){setStatus('تعذر تحميل البلاغات.');return}
+ if(error){setStatus('تعذر تحميل البلاغات: '+(error.message||'')+' '+(error.code||''));return}
  setStatus('');
  tickets=data.map(r=>({id:r.id,machine:r.machine,type:r.type,reason:r.reason,reporter:r.reporter,status:r.status,
   tReport:Date.parse(r.t_report),tStart:r.t_start?Date.parse(r.t_start):null,tDone:r.t_done?Date.parse(r.t_done):null,
   engineer:r.engineer,helpers:r.helpers||[],needHelp:r.need_help,fix:r.fix}));
  render()}
-async function upd(id,o){const {error}=await sb.from('tickets').update(o).eq('id',id);if(error)setStatus('تعذر الحفظ، حاول تاني.');else load()}
+async function upd(id,o){const {error}=await sb.from('tickets').update(o).eq('id',id);if(error)setStatus('تعذر الحفظ: '+error.message);else load()}
 
 $('#send').onclick=async()=>{
  const machine=$('#mach').value.trim(),why=$('#why').value.trim(),who=$('#who').value.trim();
@@ -135,7 +135,7 @@ $('#send').onclick=async()=>{
  $('#send').disabled=true;
  const {error}=await sb.from('tickets').insert({machine,type:$('#typ').value,reason:why,reporter:who,status:'prog',t_report:ts,t_start:new Date().toISOString(),engineer:who});
  $('#send').disabled=false;
- if(error){setStatus('تعذر إرسال البلاغ، حاول تاني.');return}
+ if(error){setStatus('تعذر إرسال البلاغ: '+error.message);return}
  $('#why').value='';$('#ts').value=nowLocal();setStatus('');await load();
  document.querySelector('[data-t=tix]').click()};
 
